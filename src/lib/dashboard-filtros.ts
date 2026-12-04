@@ -1,9 +1,15 @@
 import { regiaoEscolaLabel } from "@/lib/acolhimento-options";
 
 /** `ano` = "AAAA" | "todos"; `mes` = "MM" | "todos"; registros guardam `mes` como "AAAA-MM". */
-export type DashboardFiltros = { ano: string; mes: string; regiao: string };
+export type DashboardFiltros = { ano: string; mes: string; regiao: string; etapa: string; sexo: string };
 
-export const FILTROS_DASHBOARD_PADRAO: DashboardFiltros = { ano: "todos", mes: "todos", regiao: "todas" };
+export const FILTROS_DASHBOARD_PADRAO: DashboardFiltros = {
+  ano: "todos",
+  mes: "todos",
+  regiao: "todas",
+  etapa: "todas",
+  sexo: "todos",
+};
 
 export type FiltroOpcao = { value: string; label: string };
 
@@ -110,16 +116,23 @@ export function opcoesDeRegiao(registros: { regiao: string }[]): FiltroOpcao[] {
     .map((nome) => ({ value: nome, label: nome }));
 }
 
-export function aplicarFiltros<T extends { mes: string; regiao: string }>(
+/** Etapa só existe nos registros de Acolhimento; nos demais painéis o filtro permanece em "todas". */
+export function aplicarFiltros<T extends { mes: string; regiao: string; etapa?: string; sexo?: string }>(
   registros: T[],
   filtros: DashboardFiltros,
-  { ignorarPeriodo = false }: { ignorarPeriodo?: boolean } = {},
+  {
+    ignorarPeriodo = false,
+    ignorarEtapa = false,
+    ignorarSexo = false,
+  }: { ignorarPeriodo?: boolean; ignorarEtapa?: boolean; ignorarSexo?: boolean } = {},
 ): T[] {
   return registros.filter(
     (r) =>
       (ignorarPeriodo || filtros.ano === "todos" || r.mes.startsWith(`${filtros.ano}-`)) &&
       (ignorarPeriodo || filtros.mes === "todos" || r.mes.endsWith(`-${filtros.mes}`)) &&
-      (filtros.regiao === "todas" || r.regiao === filtros.regiao),
+      (filtros.regiao === "todas" || r.regiao === filtros.regiao) &&
+      (ignorarEtapa || filtros.etapa === "todas" || r.etapa === filtros.etapa) &&
+      (ignorarSexo || filtros.sexo === "todos" || r.sexo === filtros.sexo),
   );
 }
 

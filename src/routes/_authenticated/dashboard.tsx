@@ -6,14 +6,22 @@ import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/AppShell";
 import {
-  Inbox, Clock, CheckCircle2, Calendar, TrendingUp, AlertCircle, Users, School, MapPin,
+  Inbox, Clock, CheckCircle2, Calendar, TrendingUp, AlertCircle, Users, School, MapPin, GraduationCap,
 } from "lucide-react";
-import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell, LineChart, Line, CartesianGrid, LabelList } from "recharts";
+import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell, LineChart, Line, CartesianGrid, LabelList, PieChart, Pie, Legend } from "recharts";
 import {
+  alunoSexoLabels,
+  alunoSexoOptions,
   situacaoObservadaChartLabel,
   situacoesFromRequest,
 } from "@/lib/acolhimento-options";
 import { cn } from "@/lib/utils";
+import {
+  classificarEtapa,
+  ETAPA_NAO_CLASSIFICADA,
+  ETAPAS_EDUCACIONAIS,
+  serieDaSolicitacao,
+} from "@/lib/etapas-educacionais";
 import type { DemandasFiltro } from "@/lib/demandas-filtros";
 import {
   aplicarFiltros,
@@ -52,9 +60,34 @@ interface RequestRow {
   mes: string;
   regiao: string;
   escola: string;
+  etapa: string;
+  sexo: string;
   situacoes: string[];
   school: SchoolRow | null;
 }
+
+/** Rótulo da etapa em até duas linhas: o texto antes de "(" e o restante. */
+function EtapaTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const texto = payload?.value ?? "";
+  const corte = texto.indexOf(" (");
+  const linhas = corte > 0 ? [texto.slice(0, corte), texto.slice(corte + 1)] : [texto];
+  return (
+    <text x={x} y={y} textAnchor="end" fill="oklch(0.45 0.02 250)" fontSize={11}>
+      {linhas.map((linha, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? (linhas.length > 1 ? -2 : 4) : 13}>
+          {linha}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+const SEXO_COLORS: Record<string, string> = {
+  feminino: "#EC4899",
+  masculino: "#2563EB",
+  outro: "#8B5CF6",
+  nao_informado: "#94A3B8",
+};
 
 function formatPercent(percent: number): string {
   return `${Math.round(percent * 100)}%`;
@@ -90,7 +123,7 @@ function Dashboard() {
         let qb = supabase
           .from("requests")
           .select(
-            "id, status, created_at, regiao_escola, situacao_observada, tipo_queixa, school_nome_snapshot, school:schools(id, nome, endereco, bairro, cep, regiao, latitude, longitude, geocode_status)",
+            "id, status, created_at, regiao_escola, aluno_sexo, aluno_serie, aluno_turma_ano, situacao_observada, tipo_queixa, school_nome_snapshot, school:schools(id, nome, endereco, bairro, cep, regiao, latitude, longitude, geocode_status)",
           )
           .is("deleted_at", null);
         if (!isAdmin) qb = qb.eq("assigned_professional_id", myProfId!);
@@ -104,6 +137,8 @@ function Dashboard() {
           mes: mesKeyDeIso(r.created_at),
           regiao: regiaoDoRegistro(r.regiao_escola, school?.regiao),
           escola: school?.nome ?? r.school_nome_snapshot ?? "Sem escola",
+          etapa: classificarEtapa(serieDaSolicitacao(r)),
+          sexo: r.aluno_sexo && alunoSexoLabels[r.aluno_sexo] ? r.aluno_sexo : "nao_informado",
           situacoes: situacoesFromRequest(r),
           school,
         };
@@ -161,6 +196,39 @@ function Dashboard() {
       total_profissionais: totais?.profissionais ?? 0,
     };
 
+    const etapaCounts = new Map<string, number>();
+    aplicarFiltros(base, filtros, { ignorarEtapa: true }).forEach((r) =>
+      etapaCounts.set(r.etapa, (etapaCounts.get(r.etapa) ?? 0) + 1),
+    );
+    const totalEtapas = [...etapaCounts.values()].reduce((s, v) => s + v, 0);
+    const byEtapa = [...ETAPAS_EDUCACIONAIS, ETAPA_NAO_CLASSIFICADA]
+      .filter((e) => etapaCounts.has(e.value) || e.value !== ETAPA_NAO_CLASSIFICADA.value)
+      .map((e) => {
+        const value = etapaCounts.get(e.value) ?? 0;
+        return {
+          key: e.value as string,
+          name: e.label as string,
+          value,
+          rotulo: `${value} (${totalEtapas > 0 ? Math.round((value / totalEtapas) * 100) : 0}%)`,
+        };
+      });
+
+    const baseSexo = aplicarFiltros(base, filtros, { ignorarSexo: true });
+    const sexoCounts = new Map<string, number>();
+    baseSexo.forEach((r) => sexoCounts.set(r.sexo, (sexoCounts.get(r.sexo) ?? 0) + 1));
+    const totalSexo = baseSexo.length;
+    const bySexo = [...alunoSexoOptions, { value: "nao_informado", label: "Não informado" }]
+      .filter((o) => o.value !== "nao_informado" || sexoCounts.has("nao_informado"))
+      .map((o) => {
+        const value = sexoCounts.get(o.value) ?? 0;
+        return {
+          key: o.value as string,
+          name: o.label as string,
+          value,
+          rotulo: `${value} (${totalSexo > 0 ? Math.round((value / totalSexo) * 100) : 0}%)`,
+        };
+      });
+
     const queixaCounts = new Map<string, number>();
     const regiaoCounts = new Map<string, number>();
     const escolaCounts = new Map<string, number>();
@@ -201,6 +269,8 @@ function Dashboard() {
 
     return {
       counters,
+      byEtapa,
+      bySexo,
       byComplaint: queixas.map(([k, v]) => ({
         key: k,
         name: situacaoObservadaChartLabel(k),
@@ -220,7 +290,7 @@ function Dashboard() {
     };
   }, [base, atendidosNoMes, totais, filtros]);
 
-  const { counters, byComplaint, byRegion, bySchool, heatSchools, monthly } = painel;
+  const { counters, byEtapa, bySexo, byComplaint, byRegion, bySchool, heatSchools, monthly } = painel;
   const barChartData = isAdmin ? byRegion : bySchool;
 
   const COLORS = [
@@ -256,7 +326,7 @@ function Dashboard() {
         }
       />
 
-      <DashboardFiltrosBar filtros={filtros} onChange={setFiltros} registros={base} />
+      <DashboardFiltrosBar filtros={filtros} onChange={setFiltros} registros={base} mostrarEtapa mostrarSexo />
 
       <div className={`grid items-stretch gap-4 sm:grid-cols-2 ${isAdmin ? "lg:grid-cols-3 xl:grid-cols-6" : "lg:grid-cols-4"}`}>
         <Kpi
@@ -381,6 +451,102 @@ function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="cpae-card border-0 shadow-none">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-[#0F52BA]" /> Solicitações por Etapa Educacional
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Classificação pela série informada no campo "13. Série".
+            </p>
+          </CardHeader>
+          <CardContent className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={byEtapa} layout="vertical" margin={{ top: 4, right: 64, bottom: 4, left: 8 }}>
+                <XAxis type="number" hide domain={[0, (max: number) => Math.max(max * 1.15, 1)]} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={230}
+                  interval={0}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={<EtapaTick />}
+                />
+                <Tooltip
+                  cursor={{ fill: "oklch(0.96 0.01 250)" }}
+                  formatter={(_value, _name, item) => [(item.payload as { rotulo: string }).rotulo, "Solicitações"]}
+                />
+                <Bar dataKey="value" radius={[0, 6, 6, 0]} maxBarSize={28}>
+                  {byEtapa.map((item, i) => (
+                    <Cell
+                      key={item.key}
+                      fill={COLORS[i % COLORS.length]}
+                      fillOpacity={filtros.etapa === "todas" || filtros.etapa === item.key ? 1 : 0.3}
+                    />
+                  ))}
+                  <LabelList
+                    dataKey="rotulo"
+                    position="right"
+                    offset={6}
+                    className="fill-[#0F172A] text-[11px] font-semibold"
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card className="cpae-card border-0 shadow-none">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Users className="h-4 w-4 text-[#0F52BA]" /> Solicitações por Sexo
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">Sexo do aluno informado no campo "11. Sexo".</p>
+          </CardHeader>
+          <CardContent className="h-80">
+            {bySexo.every((item) => item.value === 0) ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                Sem dados para exibir.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={bySexo.filter((item) => item.value > 0 || item.key === filtros.sexo)}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={70}
+                    outerRadius={105}
+                    paddingAngle={2}
+                    label={(e: { name?: string; value?: number; payload?: { rotulo?: string } }) =>
+                      e.payload?.rotulo ?? `${e.value ?? 0}`
+                    }
+                    labelLine
+                  >
+                    {bySexo
+                      .filter((item) => item.value > 0 || item.key === filtros.sexo)
+                      .map((item) => (
+                        <Cell
+                          key={item.key}
+                          fill={SEXO_COLORS[item.key] ?? "oklch(0.6 0.02 250)"}
+                          fillOpacity={filtros.sexo === "todos" || filtros.sexo === item.key ? 1 : 0.3}
+                        />
+                      ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(_value, _name, item) => [
+                      (item.payload as { rotulo: string }).rotulo,
+                      "Solicitações",
+                    ]}
+                  />
+                  <Legend verticalAlign="bottom" iconType="circle" />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
