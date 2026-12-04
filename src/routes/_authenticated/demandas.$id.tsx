@@ -379,10 +379,7 @@ function TimelineTab({
     queryKey: ["timeline-actors", actorIds],
     queryFn: async () => {
       if (actorIds.length === 0) return {};
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", actorIds);
+      const { data, error } = await supabase.rpc("get_profile_names", { _ids: actorIds });
       if (error) throw error;
       return Object.fromEntries((data ?? []).map((p) => [p.id, p.full_name]));
     },

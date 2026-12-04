@@ -29,6 +29,20 @@
       "when": 1796408929778,
       "tag": "0003_public_submit_and_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796409046258,
+      "tag": "0004_tighten_profiles_and_attachments_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796409062802,
+      "tag": "0005_profile_names_lookup",
+      "breakpoints": true
     }
   ]
 }

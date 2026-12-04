@@ -4,12 +4,8 @@ export async function resolveActivityActorLabel(
   actorId: string | null | undefined,
 ): Promise<string | null> {
   if (!actorId) return null;
-  const { data } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", actorId)
-    .maybeSingle();
-  const name = data?.full_name?.trim();
+  const { data } = await supabase.rpc("get_profile_names", { _ids: [actorId] });
+  const name = data?.[0]?.full_name?.trim();
   return name || null;
 }
 
