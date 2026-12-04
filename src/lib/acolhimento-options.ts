@@ -138,7 +138,7 @@ export const regiaoEscolaLabels = Object.fromEntries(regiaoEscolaOptions.map((o)
 export const modalidadeLabels = Object.fromEntries(modalidadeOptions.map((o) => [o.value, o.label]));
 export const periodoLabels = Object.fromEntries(periodoOptions.map((o) => [o.value, o.label]));
 export const comunicouAbusoLabels = Object.fromEntries(comunicouAbusoOptions.map((o) => [o.value, o.label]));
-export const situacaoObservadaLabels = Object.fromEntries(
+export const situacaoObservadaLabels: Record<string, string> = Object.fromEntries(
   situacaoObservadaOptions.map((o) => [o.value, o.label]),
 );
 // Compatibilidade com solicitações antigas

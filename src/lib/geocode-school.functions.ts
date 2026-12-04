@@ -19,7 +19,7 @@ const addressSchema = z.object({
 
 /** Resolve coordenadas de uma escola (manual ou geocode no servidor). */
 export const resolveSchoolCoordsFn = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => addressSchema.parse(d))
+  .validator((d: unknown) => addressSchema.parse(d))
   .handler(async ({ data }) => {
     const parseCoord = (v: string | number | null | undefined) => {
       if (v == null || v === "") return null;
@@ -60,7 +60,7 @@ const batchItemSchema = z.object({
  * Processar em lotes no cliente para não estourar timeout e exibir progresso.
  */
 export const geocodeSchoolsBatchFn = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         schools: z.array(batchItemSchema).min(1).max(15),

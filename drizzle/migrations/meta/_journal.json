@@ -43,6 +43,69 @@
       "when": 1796409062802,
       "tag": "0005_profile_names_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796409120413,
+      "tag": "0006_pending_enum_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796409180865,
+      "tag": "0007_vivencias_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796409222024,
+      "tag": "0008_vivencias_reports_and_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796409268118,
+      "tag": "0009_super_admin_hours_modulo_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796409308564,
+      "tag": "0010_series_turmas_and_school_coords",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796409351515,
+      "tag": "0011_vivencia_multi_palestras",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796409451551,
+      "tag": "0012_saude_mental_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796409483302,
+      "tag": "0013_occupied_dates_guard_and_recipients",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796409553637,
+      "tag": "0014_acolhimento_submit_alert_emails",
+      "breakpoints": true
     }
   ]
 }

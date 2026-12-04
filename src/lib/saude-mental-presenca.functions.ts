@@ -11,7 +11,7 @@ const presencaQrSchema = z.object({
 
 /** Grava o IP real do respondente em presença já confirmada via QR. */
 export const registrarIpPresencaSaudeMentalQr = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => presencaQrSchema.parse(d))
+  .validator((d: unknown) => presencaQrSchema.parse(d))
   .handler(async ({ data }): Promise<{ ok: boolean }> => {
     const request = getRequest();
     const clientIp = getClientIp() ?? (request ? getClientIpFromRequest(request) : null);

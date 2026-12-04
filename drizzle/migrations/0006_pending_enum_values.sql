@@ -1,0 +1,13 @@
+ALTER TYPE public.request_status ADD VALUE IF NOT EXISTS 'em_ajuste';
+ALTER TYPE public.closure_result ADD VALUE IF NOT EXISTS 'concluido';
+ALTER TYPE public.meeting_number ADD VALUE IF NOT EXISTS 'quarto';
+ALTER TYPE public.meeting_number ADD VALUE IF NOT EXISTS 'quinto';
+ALTER TYPE public.meeting_referral_option ADD VALUE IF NOT EXISTS 'dae_sugenor';
+ALTER TYPE public.meeting_referral_option ADD VALUE IF NOT EXISTS 'conselho_tutelar';
+ALTER TYPE public.school_representative_role ADD VALUE IF NOT EXISTS 'coordenador_pedagogico';
+ALTER TYPE public.closure_result ADD VALUE IF NOT EXISTS 'concluido_com_encaminhamento';
+ALTER TYPE public.closure_result ADD VALUE IF NOT EXISTS 'em_andamento';
+ALTER TYPE public.school_tipo ADD VALUE IF NOT EXISTS 'cpae';
+ALTER TYPE public.school_tipo ADD VALUE IF NOT EXISTS 'semed';
+ALTER TYPE public.school_tipo ADD VALUE IF NOT EXISTS 'outros';
+ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'super_admin';

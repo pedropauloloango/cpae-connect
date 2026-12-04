@@ -327,7 +327,7 @@ function DashboardBody({ data }: { data: DashView }) {
     for (const row of ativos) {
       presentes.add(row.sexo && sexoLabels[row.sexo] ? row.sexo : "nao_informado");
     }
-    const conhecidos = sexoOptions
+    const conhecidos: { value: string; label: string }[] = sexoOptions
       .filter((item) => presentes.has(item.value))
       .map((item) => ({ value: item.value, label: item.label }));
     if (presentes.has("nao_informado")) {

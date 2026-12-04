@@ -346,7 +346,7 @@ function SaudeMentalPublico() {
               <Label>EMEI / Escola em que atua *</Label>
               {schoolsQuery.isError ? (
                 <p className="text-sm text-destructive">
-                  {publicSchoolsErrorMessage(schoolsQuery.error)}
+                  {publicSchoolsErrorMessage((schoolsQuery as { error: unknown }).error)}
                 </p>
               ) : (
                 <SchoolSearchSelect
@@ -358,7 +358,7 @@ function SaudeMentalPublico() {
                   }}
                   loading={schoolsQuery.isLoading}
                   error={
-                    schoolsQuery.isError ? publicSchoolsErrorMessage(schoolsQuery.error) : null
+                    schoolsQuery.isError ? publicSchoolsErrorMessage((schoolsQuery as { error: unknown }).error) : null
                   }
                   onRetry={() => void schoolsQuery.refetch()}
                 />

@@ -46,7 +46,7 @@ const submissionSchema = z.object({
 });
 
 export const submitAcolhimento = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => submissionSchema.parse(d))
+  .validator((d: unknown) => submissionSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

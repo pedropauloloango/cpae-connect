@@ -97,7 +97,7 @@ async function confirmarPresencaPorQrBrowser(
   const { data, error } = await supabase.rpc("confirmar_presenca_saude_mental", {
     p_token: token,
     p_cpf: normalizeCpfDigits(cpf),
-    p_client_ip: null,
+    p_client_ip: undefined,
   });
   if (error) throw new Error(mapError(error));
   const row = Array.isArray(data) ? data[0] : data;

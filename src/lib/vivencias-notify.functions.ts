@@ -40,7 +40,7 @@ const notificationSchema = z.object({
 
 /** Envia e-mails de confirmação ao solicitante e notificação aos opt-in de Vivências. */
 export const notifyVivenciaCreated = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => notificationSchema.parse(d))
+  .validator((d: unknown) => notificationSchema.parse(d))
   .handler(async ({ data }) => {
     const result = await sendVivenciaCreatedEmails(data);
     return result;

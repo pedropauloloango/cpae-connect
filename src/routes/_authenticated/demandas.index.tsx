@@ -39,8 +39,10 @@ import { PENDING_RECEIVED_REQUESTS_QUERY_KEY } from "@/lib/pending-approvals";
 import { toast } from "sonner";
 import { Eye, Loader2, Trash2, ChevronLeft, ChevronRight, FilterX, FileSpreadsheet } from "lucide-react";
 
+type SearchOpt = { filtro?: string; queixa?: string };
+
 export const Route = createFileRoute("/_authenticated/demandas/")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): SearchOpt => ({
     filtro:
       typeof search.filtro === "string" && search.filtro.trim().length > 0
         ? search.filtro.trim()
@@ -335,7 +337,7 @@ function Demandas() {
   useEffect(() => {
     if (status === "todos") return;
     if ((DEMANDAS_FILTROS as readonly string[]).includes(status)) return;
-    if (availableStatuses.length > 0 && !availableStatuses.includes(status)) {
+    if (availableStatuses.length > 0 && !availableStatuses.includes(status as never)) {
       setStatus("todos");
       void navigate({
         to: "/demandas",

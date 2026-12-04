@@ -44,8 +44,10 @@ import { periodoLabels, regiaoEscolaLabel } from "@/lib/acolhimento-options";
 import { palestraTemaLabel } from "@/lib/vivencias-options";
 import { cn } from "@/lib/utils";
 
+type SearchOpt = { filtro?: string };
+
 export const Route = createFileRoute("/_authenticated/modulo-vivencias/demandas/")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): SearchOpt => ({
     filtro:
       typeof search.filtro === "string" && search.filtro.trim().length > 0
         ? search.filtro.trim()
@@ -267,7 +269,7 @@ function SortHeader({
 
 function VivenciasDemandas() {
   const qc = useQueryClient();
-  const navigate = useNavigate({ from: "/_authenticated/modulo-vivencias/demandas/" });
+  const navigate = useNavigate({ from: "/modulo-vivencias/demandas/" });
   const { filtro: filtroSearch } = Route.useSearch();
   const { user, isAdmin } = useAuth();
   const [q, setQ] = useState("");

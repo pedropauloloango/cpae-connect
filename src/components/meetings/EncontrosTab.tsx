@@ -282,7 +282,7 @@ export function EncontrosTab({
 
       if (vals.relatoFile && user?.id) {
         const storagePath = await uploadMeetingRelato({
-          file: vals.relatoFile,
+          file: vals.relatoFile!,
           requestId,
           meetingId: meeting.id,
           userId: user.id,
@@ -341,7 +341,7 @@ export function EncontrosTab({
         relato_texto = vals.relato_texto.trim();
       } else if (hasNewFile && user?.id) {
         relato_anexo_url = await uploadMeetingRelato({
-          file: vals.relatoFile,
+          file: vals.relatoFile!,
           requestId,
           meetingId: vals.meetingId,
           userId: user.id,

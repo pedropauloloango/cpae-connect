@@ -91,8 +91,10 @@ function normalizeVivenciaTab(tab: string | undefined, isAdmin: boolean): Vivenc
   return mapped;
 }
 
+type SearchOpt = { tab?: string };
+
 export const Route = createFileRoute("/_authenticated/modulo-vivencias/demandas/$id")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): SearchOpt => ({
     tab: typeof search.tab === "string" ? search.tab : undefined,
   }),
   component: VivenciaDemandaDetail,

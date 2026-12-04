@@ -64,8 +64,10 @@ import { PENDING_ASSIGNMENTS_QUERY_KEY, PENDING_RECEIVED_REQUESTS_QUERY_KEY } fr
 import { toast } from "sonner";
 import { ArrowLeft, UserPlus, UserMinus, Clock, FileText, Calendar, Pencil, Loader2 } from "lucide-react";
 
+type SearchOpt = { tab?: string };
+
 export const Route = createFileRoute("/_authenticated/demandas/$id")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): SearchOpt => ({
     tab: typeof search.tab === "string" ? search.tab : undefined,
   }),
   component: DemandaDetail,
@@ -704,7 +706,7 @@ function EditAlunoDadosDialog({
             <div className="space-y-1.5">
               <Label>Sexo</Label>
               <Select
-                value={selectValueInOptions(form.aluno_sexo, alunoSexoOptions)}
+                value={selectValueInOptions(form.aluno_sexo, [...alunoSexoOptions])}
                 onValueChange={(v) => patch({ aluno_sexo: v })}
               >
                 <SelectTrigger>
@@ -780,7 +782,7 @@ function EditAlunoDadosDialog({
             <div className="space-y-1.5">
               <Label>Período</Label>
               <Select
-                value={selectValueInOptions(form.periodo, periodoOptions)}
+                value={selectValueInOptions(form.periodo, [...periodoOptions])}
                 onValueChange={(v) => patch({ periodo: v })}
               >
                 <SelectTrigger>

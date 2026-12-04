@@ -101,7 +101,7 @@ async function resetUserPasswordAdminHandler(
 /** Gera senha temporária e envia ao e-mail do usuário. Requer admin autenticado. */
 export const resetUserPasswordAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ userId: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -112,7 +112,7 @@ export const resetUserPasswordAdmin = createServerFn({ method: "POST" })
 /** Exclui usuário do Auth (e profiles/roles em cascata). Requer admin autenticado. */
 export const deleteUserAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ userId: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {

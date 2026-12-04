@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export async function resolveActivityActorLabel(
   actorId: string | null | undefined,
@@ -26,7 +27,7 @@ export async function insertRequestActivityLog(params: {
     actor_id: params.actorId ?? null,
     actor_label,
     action: params.action,
-    details: params.details ?? {},
+    details: (params.details ?? {}) as Json,
   });
   if (error) throw error;
 }

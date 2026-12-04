@@ -387,7 +387,7 @@ function NavItem({
     );
   }
   return (
-    <Link to={item.href} className={className} onClick={onClick}>
+    <Link to={item.href as "/"} className={className} onClick={onClick}>
       {item.label}
     </Link>
   );

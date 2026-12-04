@@ -6,7 +6,7 @@ import { z } from "zod";
  * Resposta genérica quando o e-mail não existe (não revela cadastros).
  */
 export const requestPasswordReset = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         email: z.string().email("Informe um e-mail válido."),

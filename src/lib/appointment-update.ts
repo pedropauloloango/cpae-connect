@@ -38,7 +38,7 @@ export async function updateVisitAppointment(params: {
 
   const { data, error } = await supabase
     .from("appointments")
-    .update(updatePayload)
+    .update(updatePayload as never)
     .eq("id", appointmentId)
     .select("id")
     .maybeSingle();
