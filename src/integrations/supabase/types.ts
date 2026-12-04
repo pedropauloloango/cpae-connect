@@ -369,6 +369,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: Database["public"]["Enums"]["account_status"]
           avatar_url: string | null
           created_at: string
           email: string | null
@@ -379,6 +380,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_status?: Database["public"]["Enums"]["account_status"]
           avatar_url?: string | null
           created_at?: string
           email?: string | null
@@ -388,6 +390,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          account_status?: Database["public"]["Enums"]["account_status"]
           avatar_url?: string | null
           created_at?: string
           email?: string | null
@@ -592,6 +595,7 @@ export type Database = {
       }
     }
     Enums: {
+      account_status: "pendente" | "aprovado" | "rejeitado"
       app_role: "admin" | "profissional"
       closure_result:
         | "resolvido"
@@ -749,6 +753,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status: ["pendente", "aprovado", "rejeitado"],
       app_role: ["admin", "profissional"],
       closure_result: [
         "resolvido",

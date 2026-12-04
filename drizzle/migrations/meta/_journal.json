@@ -8,6 +8,13 @@
       "when": 1796408768852,
       "tag": "0000_restrict_anexos_select",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796408840173,
+      "tag": "0001_profiles_account_status",
+      "breakpoints": true
     }
   ]
 }
