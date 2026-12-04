@@ -15,6 +15,20 @@
       "when": 1796408840173,
       "tag": "0001_profiles_account_status",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796408895754,
+      "tag": "0002_acolhimento_form_fields_batch",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796408929778,
+      "tag": "0003_public_submit_and_schedule",
+      "breakpoints": true
     }
   ]
 }
